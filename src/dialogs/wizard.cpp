@@ -473,11 +473,14 @@ const QString Wizard::fixKdenliveRenderPath()
 
 void Wizard::slotCheckPrograms(QString &infos, QString &warnings, QString &errors)
 {
-    // Check first in same folder as melt exec
+    // Prefer Smear for unconfigured tools, keeping the usual FFmpeg search as fallback.
     const QStringList mltpath({QFileInfo(KdenliveSettings::meltpath()).canonicalPath(), qApp->applicationDirPath()});
     QString exepath;
     if (KdenliveSettings::ffmpegpath().isEmpty() || !QFileInfo::exists(KdenliveSettings::ffmpegpath())) {
-        exepath = QStandardPaths::findExecutable(QStringLiteral("ffmpeg%1").arg(FFMPEG_SUFFIX), mltpath);
+        exepath = QStandardPaths::findExecutable(QStringLiteral("smear"));
+        if (exepath.isEmpty()) {
+            exepath = QStandardPaths::findExecutable(QStringLiteral("ffmpeg%1").arg(FFMPEG_SUFFIX), mltpath);
+        }
         if (exepath.isEmpty()) {
             exepath = QStandardPaths::findExecutable(QStringLiteral("ffmpeg%1").arg(FFMPEG_SUFFIX));
         }
@@ -506,7 +509,10 @@ void Wizard::slotCheckPrograms(QString &infos, QString &warnings, QString &error
     }
     QString probepath;
     if (KdenliveSettings::ffprobepath().isEmpty() || !QFileInfo::exists(KdenliveSettings::ffprobepath())) {
-        probepath = QStandardPaths::findExecutable(QStringLiteral("ffprobe%1").arg(FFMPEG_SUFFIX), mltpath);
+        probepath = QStandardPaths::findExecutable(QStringLiteral("smear-probe"));
+        if (probepath.isEmpty()) {
+            probepath = QStandardPaths::findExecutable(QStringLiteral("ffprobe%1").arg(FFMPEG_SUFFIX), mltpath);
+        }
         if (probepath.isEmpty()) {
             probepath = QStandardPaths::findExecutable(QStringLiteral("ffprobe%1").arg(FFMPEG_SUFFIX));
         }
